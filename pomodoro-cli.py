@@ -121,8 +121,11 @@ if __name__ == '__main__':
 
     print(f'\nStarting {args['-w']} timer for work and {args['-b']} timer for break')
 
+    sessions = 0
     try:
         while True:
+            session += 1
+            print(f'Total Session: {sessions}')
             print('Work Time. Will stop at ' + formatted_work)
             timer(work_time)
             playSound('Time for break!')
@@ -134,4 +137,5 @@ if __name__ == '__main__':
             print()
     except KeyboardInterrupt:
         print('Quiting...')
+        print(f'Your total work-break session is {sessions}')
         sys.exit(0)
