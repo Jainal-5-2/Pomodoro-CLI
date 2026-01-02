@@ -36,7 +36,7 @@ def isValidArg(arg):
 def help():
     name = sys.argv[0].split('/')
     name = name[len(name)-1]
-    print(f'Example usage: {name} -w <work_time> -b <break_time>')
+    print(f'Example usage: {name} -w <work_time> -b <break_time> -s <number_of_sessions>')
 
 def parseArgs(flags):
     if '-h' in flags:
@@ -46,10 +46,20 @@ def parseArgs(flags):
     valid_flags = [
         '-b',
         '-w',
+        '-s',
         '-h'
     ]
 
     result = {}
+
+    if '-s' in flags:
+        index = flags.index('-s')
+        value = flags[index+1]
+
+        if value.isdigit():
+            result['-s'] = int(value)
+        else:
+            print('Invalid arg for -s flag. Please provide a valid session count')
 
     for i, flag in enumerate(flags):
         if i == 0:
@@ -58,11 +68,12 @@ def parseArgs(flags):
         if flag[0] == '-':
             if flag in valid_flags:
                 arg = flags[i+1]
-                if isValidArg(arg):
-                    result[flag] = arg
-                else:
-                    print(f'Invalid argument {arg} for {flag}')
-                    sys.exit(0)
+                if flag == '-w' or flag == '-b':
+                    if isValidArg(arg):
+                        result[flag] = arg
+                    else:
+                        print(f'Invalid argument {arg} for {flag}')
+                        sys.exit(0)
             else:
                 print(f'Invalid flag {flag}')
                 sys.exit(0)
@@ -123,9 +134,18 @@ if __name__ == '__main__':
 
     sessions = 0
     try:
-        while True:
-            session += 1
-            print(f'Total Session: {sessions}')
+        condition = True
+        while condition:
+            sessions += 1
+            if '-s' in args:
+                condition = sessions <= args['-s']
+                if not condition:
+                    sessions-=1
+                    break
+                print(f'Session: {sessions}/{args['-s']}')
+            else:
+                print(f'Session: {sessions}')
+
             print('Work Time. Will stop at ' + formatted_work)
             timer(work_time)
             playSound('Time for break!')
@@ -135,6 +155,8 @@ if __name__ == '__main__':
             playSound('Time for work!')
 
             print()
+
+        print(f'Your total work-break session is {sessions}')
     except KeyboardInterrupt:
         print('Quiting...')
         print(f'Your total work-break session is {sessions}')
